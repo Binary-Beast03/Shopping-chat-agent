@@ -5,12 +5,25 @@ import { Send, Bot, User, Loader2, Wrench, Code } from 'lucide-react';
 // Use environment variable for API URL
 const API_URL = process.env.NEXT_PUBLIC_API_URL_BACKEND || 'http://localhost:8000';
 
+interface Tool {
+    name: string;
+    args: string;
+    result: string;
+}
+
+interface Message {
+    role: string;
+    content: string;
+    tools?: Tool[];
+    timestamp: string;
+}
+
 export default function ChatBot() {
-    const [messages, setMessages] = useState([]);
-    const [input, setInput] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [streamingMessage, setStreamingMessage] = useState(null);
-    const messagesEndRef = useRef(null);
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [input, setInput] = useState<string>('');
+    const [loading, setLoading] = useState<boolean>(false);
+    const [streamingMessage, setStreamingMessage] = useState<Message | null>(null);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -49,10 +62,12 @@ export default function ChatBot() {
 
             if (!response.ok) throw new Error('Failed to get response');
 
+            if (!response.body) throw new Error('Response body is null');
+
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
 
-            let assistantMessage = {
+            const assistantMessage = {
                 role: 'assistant',
                 content: '',
                 tools: [],

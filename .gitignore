@@ -3,3 +3,4 @@
 /chatbot-frontend/.next
 /chatbot-frontend/node_modules
 /.env
+.vercel
