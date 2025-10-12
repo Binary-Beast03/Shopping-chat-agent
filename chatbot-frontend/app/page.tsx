@@ -14,7 +14,7 @@ interface Tool {
 interface Message {
     role: string;
     content: string;
-    tools?: Tool[];
+    tools: Tool[];
     timestamp: string;
 }
 
@@ -36,9 +36,10 @@ export default function ChatBot() {
     const sendMessage = async () => {
         if (!input.trim() || loading) return;
 
-        const userMessage = {
+        const userMessage: Message = {
             role: 'user',
             content: input,
+            tools: [],
             timestamp: new Date().toISOString()
         };
 
@@ -67,7 +68,7 @@ export default function ChatBot() {
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
 
-            const assistantMessage = {
+            const assistantMessage: Message = {
                 role: 'assistant',
                 content: '',
                 tools: [],
@@ -144,14 +145,14 @@ export default function ChatBot() {
         }
     };
 
-    const handleKeyPress = (e) => {
+    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             sendMessage();
         }
     };
 
-    const renderMessage = (msg) => (
+    const renderMessage = (msg: Message) => (
         <div>
             {msg.tools && msg.tools.length > 0 && (
                 <div className="space-y-2 mb-3">
