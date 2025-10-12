@@ -32,7 +32,7 @@ def system_prompt(file_path):
             SYSTEM_PROMPT.append(line)
 
 
-system_prompt("system_prompt.txt")
+system_prompt("./backend/system_prompt.txt")
 
 
 def format_chat_history(agent_chat_request: AgentChatRequest) -> AnyMessage:
@@ -73,8 +73,6 @@ async def post_chat(
 ):
     formatted_chat_history = format_chat_history(agent_chat_request=agent_chat_request)
     memory_config = {"configurable": {"thread_id": agent_chat_request.user_id}}
-
-    # memo
 
     async def generate():
         async for chunk in agent_executor.astream(

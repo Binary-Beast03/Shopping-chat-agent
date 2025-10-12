@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import API_VERSION, LOG_PATH
 from backend.logger import LoggingMiddleware
-from routers import chat, health
+from backend.routers import chat, health
 import logging
 
 logging.basicConfig(filename=LOG_PATH, level=logging.DEBUG)
