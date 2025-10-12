@@ -1,3 +1,5 @@
+import os
+
 import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -8,12 +10,14 @@ from routers import chat, health
 
 load_dotenv()
 
+FRONTEND_URL = os.getenv("NEXT_PUBLIC_API_URL")
+
 app = FastAPI()
 
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["http://localhost:3000", f"{FRONTEND_URL}"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

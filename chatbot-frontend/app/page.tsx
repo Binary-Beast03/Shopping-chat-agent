@@ -2,6 +2,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { Send, Bot, User, Loader2, Wrench, Code } from 'lucide-react';
 
+// Use environment variable for API URL
+const API_URL = process.env.NEXT_PUBLIC_API_URL_BACKEND || 'http://localhost:8000';
+
 export default function ChatBot() {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
@@ -32,7 +35,7 @@ export default function ChatBot() {
         setLoading(true);
 
         try {
-            const response = await fetch('http://localhost:8000/api/v1/chat', {
+            const response = await fetch(`${API_URL}/api/v1/chat`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -40,7 +43,7 @@ export default function ChatBot() {
                 body: JSON.stringify({
                     message: currentInput,
                     chat_history: messages,
-                    user_id: 'user-123' // You can make this dynamic
+                    user_id: 'user-123'
                 }),
             });
 
