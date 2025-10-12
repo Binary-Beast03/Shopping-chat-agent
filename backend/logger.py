@@ -7,9 +7,10 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 class LoggingMiddleware(BaseHTTPMiddleware):
+
     async def dispatch(self, request: Request, call_next):
         start_time = time.time()
         response = await call_next(request)
-        process_time = time.time() - start_time
+        process_time: float = time.time() - start_time
         logger.info(f"Request: {request.method} {request.url.path} | Status: {response.status_code} | Time: {process_time:.4f}s")
         return response
