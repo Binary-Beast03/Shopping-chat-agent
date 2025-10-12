@@ -62,7 +62,7 @@ model = ChatGoogleGenerativeAI(google_api_key=GEMINI_API_KEY, model=MODEL_NAME)
 tools = [PhoneKnowledgeTool(),
          PhoneByBudgetTool()]
 
-agent_executor = create_react_agent(model=model, tools=tools, debug=True)
+agent_executor = create_react_agent(model=model, tools=tools)
 
 router = APIRouter()
 
