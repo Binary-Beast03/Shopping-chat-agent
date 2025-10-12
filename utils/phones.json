@@ -1,0 +1,192 @@
+[
+  {
+    "id": 1,
+    "brand": "Samsung",
+    "model": "Galaxy S23 FE",
+    "price_inr": 54999,
+    "camera_mp": 50,
+    "camera_score": 9.2,
+    "battery_mah": 4500,
+    "chipset": "Exynos 2200",
+    "specs": {
+      "display": "6.4-inch AMOLED 120Hz",
+      "storage": "128GB",
+      "ram": "8GB",
+      "os": "Android 14",
+      "charging": "25W fast charging",
+      "features": ["IP68", "Wireless Charging"]
+    },
+    "buy_link": "https://example.com/samsung-galaxy-s23-fe"
+  },
+  {
+    "id": 2,
+    "brand": "Apple",
+    "model": "iPhone 15",
+    "price_inr": 79999,
+    "camera_mp": 48,
+    "camera_score": 9.5,
+    "battery_mah": 3877,
+    "chipset": "A16 Bionic",
+    "specs": {
+      "display": "6.1-inch Super Retina XDR",
+      "storage": "128GB",
+      "ram": "6GB",
+      "os": "iOS 17",
+      "charging": "20W wired, 15W MagSafe",
+      "features": ["Dynamic Island", "IP68", "Face ID"]
+    },
+    "buy_link": "https://example.com/iphone-15"
+  },
+  {
+    "id": 3,
+    "brand": "OnePlus",
+    "model": "11R 5G",
+    "price_inr": 39999,
+    "camera_mp": 50,
+    "camera_score": 8.7,
+    "battery_mah": 5000,
+    "chipset": "Snapdragon 8+ Gen 1",
+    "specs": {
+      "display": "6.74-inch AMOLED 120Hz",
+      "storage": "256GB",
+      "ram": "16GB",
+      "os": "OxygenOS 14",
+      "charging": "100W SUPERVOOC",
+      "features": ["In-display Fingerprint", "HDR10+"]
+    },
+    "buy_link": "https://example.com/oneplus-11r"
+  },
+  {
+    "id": 4,
+    "brand": "Xiaomi",
+    "model": "13 Pro",
+    "price_inr": 74999,
+    "camera_mp": 50,
+    "camera_score": 9.3,
+    "battery_mah": 4820,
+    "chipset": "Snapdragon 8 Gen 2",
+    "specs": {
+      "display": "6.73-inch AMOLED 120Hz",
+      "storage": "256GB",
+      "ram": "12GB",
+      "os": "MIUI 14",
+      "charging": "120W wired, 50W wireless",
+      "features": ["Leica Optics", "IP68", "HDR10+"]
+    },
+    "buy_link": "https://example.com/xiaomi-13-pro"
+  },
+  {
+    "id": 5,
+    "brand": "Google",
+    "model": "Pixel 8",
+    "price_inr": 75999,
+    "camera_mp": 50,
+    "camera_score": 9.6,
+    "battery_mah": 4575,
+    "chipset": "Google Tensor G3",
+    "specs": {
+      "display": "6.2-inch OLED 120Hz",
+      "storage": "128GB",
+      "ram": "8GB",
+      "os": "Android 14",
+      "charging": "27W wired, 18W wireless",
+      "features": ["AI Photo Unblur", "IP68", "Titan M2 Security"]
+    },
+    "buy_link": "https://example.com/google-pixel-8"
+  },
+  {
+    "id": 6,
+    "brand": "Realme",
+    "model": "GT Neo 3",
+    "price_inr": 34999,
+    "camera_mp": 50,
+    "camera_score": 8.3,
+    "battery_mah": 4500,
+    "chipset": "Dimensity 8100",
+    "specs": {
+      "display": "6.7-inch AMOLED 120Hz",
+      "storage": "128GB",
+      "ram": "8GB",
+      "os": "Realme UI 4.0",
+      "charging": "150W UltraDart",
+      "features": ["HDR10+", "In-display Fingerprint"]
+    },
+    "buy_link": "https://example.com/realme-gt-neo-3"
+  },
+  {
+    "id": 7,
+    "brand": "Motorola",
+    "model": "Edge 40",
+    "price_inr": 29999,
+    "camera_mp": 50,
+    "camera_score": 8.5,
+    "battery_mah": 4400,
+    "chipset": "Dimensity 8020",
+    "specs": {
+      "display": "6.55-inch pOLED 144Hz",
+      "storage": "256GB",
+      "ram": "8GB",
+      "os": "Android 13",
+      "charging": "68W TurboPower",
+      "features": ["IP68", "Wireless Charging"]
+    },
+    "buy_link": "https://example.com/motorola-edge-40"
+  },
+  {
+    "id": 8,
+    "brand": "iQOO",
+    "model": "Neo 9 Pro",
+    "price_inr": 36999,
+    "camera_mp": 50,
+    "camera_score": 8.8,
+    "battery_mah": 5160,
+    "chipset": "Snapdragon 8 Gen 2",
+    "specs": {
+      "display": "6.78-inch AMOLED 144Hz",
+      "storage": "256GB",
+      "ram": "12GB",
+      "os": "Funtouch OS 14",
+      "charging": "120W FlashCharge",
+      "features": ["V2 Imaging Chip", "HDR10+"]
+    },
+    "buy_link": "https://example.com/iqoo-neo-9-pro"
+  },
+  {
+    "id": 9,
+    "brand": "Nothing",
+    "model": "Phone (2)",
+    "price_inr": 44999,
+    "camera_mp": 50,
+    "camera_score": 8.9,
+    "battery_mah": 4700,
+    "chipset": "Snapdragon 8+ Gen 1",
+    "specs": {
+      "display": "6.7-inch OLED 120Hz",
+      "storage": "256GB",
+      "ram": "12GB",
+      "os": "Nothing OS 2.0",
+      "charging": "45W wired, 15W wireless",
+      "features": ["Glyph Interface", "IP54"]
+    },
+    "buy_link": "https://example.com/nothing-phone-2"
+  },
+  {
+    "id": 10,
+    "brand": "Vivo",
+    "model": "X90",
+    "price_inr": 61999,
+    "camera_mp": 50,
+    "camera_score": 9.1,
+    "battery_mah": 4810,
+    "chipset": "Dimensity 9200",
+    "specs": {
+      "display": "6.78-inch AMOLED 120Hz",
+      "storage": "256GB",
+      "ram": "12GB",
+      "os": "Funtouch OS 14",
+      "charging": "120W fast charging",
+      "features": ["Zeiss Optics", "HDR10+", "IP64"]
+    },
+    "buy_link": "https://example.com/vivo-x90"
+  }
+]
