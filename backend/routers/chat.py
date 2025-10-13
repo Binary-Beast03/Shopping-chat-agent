@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-from typing import Optional, List
+from typing import Optional, List, Any, AsyncGenerator
 
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
@@ -34,7 +34,17 @@ class AgentChatRequest(BaseModel):
 SYSTEM_PROMPT = []
 
 
-def system_prompt(file_path):
+def system_prompt(file_path:str)->None:
+    """
+    Read the system prompt from the file
+    Parameters
+    ----------
+    file_path: str
+            Path where system prompt file is located
+    Returns
+    -------
+
+    """
     with open(file_path, "r") as file:
         for line in file:
             SYSTEM_PROMPT.append(line)
@@ -70,7 +80,7 @@ def format_chat_history(agent_chat_request: AgentChatRequest) -> AnyMessage:
     return formatted_messages
 
 
-async def generate(formatted_chat_history, memory_config):
+async def generate(formatted_chat_history:list, memory_config:dict) -> AsyncGenerator[str, Any]:
     """
 
     Parameters
