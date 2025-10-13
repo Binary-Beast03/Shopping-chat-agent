@@ -7,6 +7,7 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, AnyMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langgraph.checkpoint.memory import MemorySaver
 from langgraph.prebuilt import create_react_agent
 from pydantic import BaseModel
 
@@ -176,7 +177,8 @@ model = ChatGoogleGenerativeAI(google_api_key=GEMINI_API_KEY, model=MODEL_NAME)
 tools = [PhoneKnowledgeTool(),
          PhoneByBudgetTool()]
 
-agent_executor = create_react_agent(model=model, tools=tools)
+memory = MemorySaver()
+agent_executor = create_react_agent(model=model, tools=tools, checkpointer=memory)
 
 router = APIRouter()
 

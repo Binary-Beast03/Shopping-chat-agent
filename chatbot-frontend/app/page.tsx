@@ -18,12 +18,37 @@ interface Message {
     timestamp: string;
 }
 
+// Generate or retrieve user ID
+const getUserId = (): string => {
+    // Check if we're in the browser
+    if (typeof window === 'undefined') return '';
+
+    const USER_ID_KEY = 'chat_user_id';
+
+    // Try to get existing user ID
+    let userId = sessionStorage.getItem(USER_ID_KEY);
+
+    // If no user ID exists, create a new one
+    if (!userId) {
+        userId = `user-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+        sessionStorage.setItem(USER_ID_KEY, userId);
+    }
+
+    return userId;
+};
+
 export default function ChatBot() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState<string>('');
     const [loading, setLoading] = useState<boolean>(false);
     const [streamingMessage, setStreamingMessage] = useState<Message | null>(null);
+    const [userId, setUserId] = useState<string>('');
     const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    // Initialize user ID on mount
+    useEffect(() => {
+        setUserId(getUserId());
+    }, []);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -35,14 +60,9 @@ export default function ChatBot() {
 
     // Auto-send initial message on page load
     useEffect(() => {
-        const sendInitialMessage = async () => {
-            const initialMessage: Message = {
-                role: 'user',
-                content: 'tell me about yourself',
-                tools: [],
-                timestamp: new Date().toISOString()
-            };
+        if (!userId) return; // Wait for userId to be set
 
+        const sendInitialMessage = async () => {
             try {
                 const response = await fetch(`${API_URL}/api/v1/chat`, {
                     method: 'POST',
@@ -52,7 +72,7 @@ export default function ChatBot() {
                     body: JSON.stringify({
                         message: 'Who are you, greet with hello and in brief',
                         chat_history: [],
-                        user_id: 'user-123'
+                        user_id: userId
                     }),
                 });
 
@@ -125,7 +145,6 @@ export default function ChatBot() {
             } catch (error) {
                 console.error('Error:', error);
                 setMessages([
-                    initialMessage,
                     {
                         role: 'assistant',
                         content: 'Sorry, I encountered an error. Please try again.',
@@ -140,12 +159,12 @@ export default function ChatBot() {
         };
 
         sendInitialMessage();
-    }, []); // Empty dependency array means this runs once on mount
+    }, [userId]); // Depend on userId
 
 
 
     const sendMessage = async () => {
-        if (!input.trim() || loading) return;
+        if (!input.trim() || loading || !userId) return;
 
         const userMessage: Message = {
             role: 'user',
@@ -168,7 +187,7 @@ export default function ChatBot() {
                 body: JSON.stringify({
                     message: currentInput,
                     chat_history: messages,
-                    user_id: 'user-123'
+                    user_id: userId
                 }),
             });
 
@@ -317,7 +336,7 @@ export default function ChatBot() {
                         <Bot className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-800">AI Agent Chatbot</h1>
+                        <h1 className="text-2xl font-bold text-gray-800">Shopping Chat Agent (Mobiles)</h1>
                         <p className="text-sm text-gray-500">Powered by LangGraph & Gemini</p>
                     </div>
                 </div>
@@ -394,7 +413,7 @@ export default function ChatBot() {
                         onKeyPress={handleKeyPress}
                         placeholder="Type your message..."
                         disabled={loading}
-                        className="flex-1 p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                        className="flex-1 p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed text-gray-800"
                     />
                     <button
                         onClick={sendMessage}
