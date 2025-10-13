@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from typing import Optional, List
 
@@ -9,10 +10,15 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.prebuilt import create_react_agent
 from pydantic import BaseModel
 
-from backend.config import MODEL_NAME
+from backend import config
+from backend.config import MODEL_NAME, LOG_LEVEL
 from backend.tools.phone_by_budget import PhoneByBudgetTool
 from backend.tools.phone_knowledge import PhoneKnowledgeTool
 
+logger = logging.getLogger(__name__)
+
+
+# Initialization
 
 class ChatHistory(BaseModel):
     query: str
@@ -24,7 +30,9 @@ class AgentChatRequest(BaseModel):
     history: Optional[List[ChatHistory]] = []
     user_id: str
 
+
 SYSTEM_PROMPT = []
+
 
 def system_prompt(file_path):
     with open(file_path, "r") as file:
@@ -32,10 +40,19 @@ def system_prompt(file_path):
             SYSTEM_PROMPT.append(line)
 
 
-system_prompt("./backend/system_prompt.txt")
-
-
 def format_chat_history(agent_chat_request: AgentChatRequest) -> AnyMessage:
+    """
+    Format chat history from agent and user chat history
+    Parameters
+    ----------
+    agent_chat_request: AgentChatRequest
+                    History of human agent chat interaction
+
+    Returns
+    -------
+    AnyMessage
+
+    """
     formatted_messages = []
 
     formatted_messages.append(
@@ -44,19 +61,106 @@ def format_chat_history(agent_chat_request: AgentChatRequest) -> AnyMessage:
             name="System",
         )
     )
-    for ch in agent_chat_request.history:
-        formatted_messages.append(HumanMessage(content=ch.query, name="User"))
-        formatted_messages.append(AIMessage(content=ch.response, name="Model"))
+    for history in agent_chat_request.history:
+        formatted_messages.append(HumanMessage(content=history.query, name="User"))
+        formatted_messages.append(AIMessage(content=history.response, name="Model"))
     formatted_messages.append(
         HumanMessage(content=agent_chat_request.message, name="User")
     )
     return formatted_messages
 
 
-# Configure Gemini API
+async def generate(formatted_chat_history, memory_config):
+    """
+
+    Parameters
+    ----------
+    formatted_chat_history: list
+                Chat history of human agent chat interaction
+    memory_config: dict
+                Memory configuration of the agent
+    Returns
+    -------
+        JSON with tool info
+    """
+    async for chunk in agent_executor.astream(
+            input={"messages": formatted_chat_history},
+            config=memory_config,
+            stream_mode="updates",
+    ):
+        try:
+            if "agent" in chunk and chunk["agent"]["messages"][0].content != "":
+                yield (
+                        json.dumps(
+                            {
+                                "type": "answer",
+                                "content": chunk["agent"]["messages"][0].content,
+                            }
+                        )
+                        + "\n"
+                )
+
+            if "agent" in chunk and chunk["agent"]["messages"][0].content == "":
+                for message in chunk["agent"]["messages"]:
+                    tool = message.additional_kwargs
+                    if tool:
+                        if LOG_LEVEL == logging.DEBUG:
+                            yield (
+                                    json.dumps(
+                                        {
+                                            "type": "tool_name",
+                                            "content": tool["function_call"]["name"],
+                                        }
+                                    )
+                                    + "\n"
+                            )
+                            if tool["function_call"]["arguments"] == {}:
+                                yield (
+                                        json.dumps(
+                                            {
+                                                "type": "tool_args",
+                                                "content": "No arguments",
+                                            }
+                                        )
+                                        + "\n"
+                                )
+                            else:
+                                yield (
+                                        json.dumps(
+                                            {
+                                                "type": "tool_args",
+                                                "content": tool["function_call"]["arguments"],
+                                            }
+                                        )
+                                        + "\n"
+                                )
+
+            if "tools" in chunk:
+                for tool in chunk["tools"]["messages"]:
+                    if tool.content != "":
+                        yield (
+                                json.dumps(
+                                    {
+                                        "type": "tool_content",
+                                        "content": tool.content,
+                                    }
+                                )
+                                + "\n"
+                        )
+        except Exception as e:
+            logger.error(f"Error at tool parser: {e}")
+            yield (
+                    json.dumps({"type": "answer", "content": f"{config.ERROR_MESSAGE}"})
+                    + "\n"
+            )
+
+
 GEMINI_API_KEY = os.getenv("GEMINI_KEY")
 if not GEMINI_API_KEY:
     raise ValueError("GEMINI_API_KEY environment variable not set")
+
+system_prompt("./backend/system_prompt.txt")
+
 model = ChatGoogleGenerativeAI(google_api_key=GEMINI_API_KEY, model=MODEL_NAME)
 
 tools = [PhoneKnowledgeTool(),
@@ -71,44 +175,7 @@ router = APIRouter()
 async def post_chat(
         agent_chat_request: AgentChatRequest,
 ):
-    formatted_chat_history = format_chat_history(agent_chat_request=agent_chat_request)
+    formatted_chat_history: list = format_chat_history(agent_chat_request=agent_chat_request)
     memory_config = {"configurable": {"thread_id": agent_chat_request.user_id}}
 
-    async def generate():
-        async for chunk in agent_executor.astream(
-                input={"messages": formatted_chat_history},
-                config=memory_config,
-                stream_mode="updates",
-        ):
-            try:
-                if "agent" in chunk and chunk["agent"]["messages"][0].content != "":
-                    yield (
-                            json.dumps(
-                                {
-                                    "type": "answer",
-                                    "content": chunk["agent"]["messages"][0].content,
-                                }
-                            )
-                            + "\n"
-                    )
-
-                if "tools" in chunk:
-                    for tool in chunk["tools"]["messages"]:
-                        if tool.content != "":
-                            yield (
-                                    json.dumps(
-                                        {
-                                            "type": "tool_content",
-                                            "content": tool.content,
-                                        }
-                                    )
-                                    + "\n"
-                            )
-            except Exception as e:
-                print(f"Error at /agent/chat: {e}")
-                yield (
-                        json.dumps({"type": "answer", "content": "config.ERROR_MESSAGE"})
-                        + "\n"
-                )
-
-    return StreamingResponse(generate(), media_type="application/json")
+    return StreamingResponse(generate(formatted_chat_history, memory_config), media_type="application/json")
