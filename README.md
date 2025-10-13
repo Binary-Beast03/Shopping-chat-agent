@@ -50,6 +50,23 @@ It understands user intent, searches phones intelligently, compares models, and 
 
 ### 🖥️ Backend Setup
 
+#### Create Table
+#### 📱 Table: `phones`
+
+| Column Name  | Type         | Constraints / Default        | Description |
+|---------------|--------------|------------------------------|--------------|
+| **id** | `BIGSERIAL` | `PRIMARY KEY` | Unique phone identifier |
+| **brand** | `TEXT` | `NOT NULL` | Brand name (e.g., Samsung, Apple) |
+| **model** | `TEXT` | `NOT NULL` | Model name (e.g., Galaxy S23 FE) |
+| **price_inr** | `INTEGER` | — | Price in Indian Rupees |
+| **camera_mp** | `NUMERIC` | — | Camera resolution in megapixels |
+| **camera_score** | `NUMERIC` | — | Computed camera quality score |
+| **battery_mah** | `INTEGER` | — | Battery capacity in mAh |
+| **chipset** | `TEXT` | — | Processor name (e.g., Snapdragon 8 Gen 3) |
+| **specs** | `JSONB` | — | Additional specifications in JSON format |
+| **buy_link** | `TEXT` | — | URL to purchase the phone |
+
+See in utils to get the example
 #### Create a virtual environment
 ```bash
 python -m venv .backend
