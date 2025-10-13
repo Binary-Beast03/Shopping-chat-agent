@@ -101,4 +101,7 @@ npm install
 ```bash
 npm run dev
 ```
+## ☢ Limitations
+- Connected to a DB so no upto date with lastest and greatest
+- System prompt optimized specifically for Gemini
 
