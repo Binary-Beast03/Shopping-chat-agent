@@ -1,13 +1,15 @@
 from enum import Enum
 from typing import Type
 
-
-from pydantic import BaseModel, Field
+from fastapi import HTTPException
 from langchain_core.tools import BaseTool
+from pydantic import BaseModel, Field
 
 from backend.config import PHONE_TABLE_NAME
 from utils.db_connection import init_supabase
+import logging
 
+logger = logging.getLogger(__name__)
 
 class PhoneOrderColumn(str, Enum):
     """Enum for phone table columns that can be used for ordering"""
@@ -20,6 +22,7 @@ class PhoneOrderColumn(str, Enum):
 
 
 class PhoneByBudgetInput(BaseModel):
+    """Input schema for searching phones by budget."""
     phone_price: int = Field(description="budget or range of phone price")
     order_by: PhoneOrderColumn = Field(
         default=PhoneOrderColumn.PRICE_INR,
@@ -33,17 +36,20 @@ class PhoneByBudgetTool(BaseTool):
     args_schema: Type[BaseModel] = PhoneByBudgetInput
 
     def _run(self, **kwargs):
-
         args = PhoneByBudgetInput.model_validate(kwargs)
 
-        response = (
-            init_supabase()
-            .table(PHONE_TABLE_NAME)
-            .select("brand, model, price_inr, camera_score", "specs", "camera_mp", "battery_mah")
-            .lt("price_inr", args.phone_price)
-            .order(args.order_by.value, desc=True)
-            .limit(5)
-            .execute()
-        )
+        try:
+            response = (
+                init_supabase()
+                .table(PHONE_TABLE_NAME)
+                .select("brand, model, price_inr, camera_score", "specs", "camera_mp", "battery_mah")
+                .lt("price_inr", args.phone_price)
+                .order(args.order_by.value, desc=True)
+                .limit(5)
+                .execute()
+            )
+            logger.debug(f"Used tool PhoneByBudget with response {response}")
+            return response.data
+        except Exception:
+            raise HTTPException(status_code=500, detail="Something went wrong")
 
-        return response.data

@@ -1,13 +1,17 @@
 from typing import Type
 
+from fastapi import HTTPException
 from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field
 
 from backend.config import PHONE_TABLE_NAME
 from utils.db_connection import init_supabase
+import logging
 
+logger = logging.getLogger(__name__)
 
 class PhoneKnowledgeInput(BaseModel):
+    """ Input schema for fetching phone knowledge/details."""
     model_name: str = Field(description="Model name of phone Ex: Iphone 16")
     brand: str = Field(description="Brand name of phone Ex: Samsung")
 
@@ -29,11 +33,10 @@ class PhoneKnowledgeTool(BaseTool):
                 .like("model", f"%{args.model_name}%")
                 .execute()
             )
+            logger.debug("Used Tool: PhoneKnowledge with response {response}")
             return response.data[0]
-
-        except Exception as e:
-            print(e)
-            return "Error"
+        except Exception:
+            raise HTTPException(status_code=500, detail="Something went wrong")
 
 
 

@@ -33,6 +33,117 @@ export default function ChatBot() {
         scrollToBottom();
     }, [messages, streamingMessage]);
 
+    // Auto-send initial message on page load
+    useEffect(() => {
+        const sendInitialMessage = async () => {
+            const initialMessage: Message = {
+                role: 'user',
+                content: 'tell me about yourself',
+                tools: [],
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/api/v1/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: 'Who are you, greet with hello and in brief',
+                        chat_history: [],
+                        user_id: 'user-123'
+                    }),
+                });
+
+                if (!response.ok) throw new Error('Failed to get response');
+                if (!response.body) throw new Error('Response body is null');
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                const assistantMessage: Message = {
+                    role: 'assistant',
+                    content: '',
+                    tools: [],
+                    timestamp: new Date().toISOString()
+                };
+
+                setStreamingMessage(assistantMessage);
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n').filter(line => line.trim());
+
+                    for (const line of lines) {
+                        try {
+                            const data = JSON.parse(line);
+
+                            switch (data.type) {
+                                case 'answer':
+                                    assistantMessage.content += data.content;
+                                    setStreamingMessage({ ...assistantMessage });
+                                    break;
+
+                                case 'tool_name':
+                                    assistantMessage.tools.push({
+                                        name: data.content,
+                                        args: '',
+                                        result: ''
+                                    });
+                                    setStreamingMessage({ ...assistantMessage });
+                                    break;
+
+                                case 'tool_args':
+                                    if (assistantMessage.tools.length > 0) {
+                                        const lastTool = assistantMessage.tools[assistantMessage.tools.length - 1];
+                                        lastTool.args = data.content;
+                                        setStreamingMessage({ ...assistantMessage });
+                                    }
+                                    break;
+
+                                case 'tool_content':
+                                    if (assistantMessage.tools.length > 0) {
+                                        const lastTool = assistantMessage.tools[assistantMessage.tools.length - 1];
+                                        lastTool.result = data.content;
+                                        setStreamingMessage({ ...assistantMessage });
+                                    }
+                                    break;
+                            }
+                        } catch (e) {
+                            console.error('Error parsing JSON:', e);
+                        }
+                    }
+                }
+
+                setMessages([assistantMessage]);
+                setStreamingMessage(null);
+
+            } catch (error) {
+                console.error('Error:', error);
+                setMessages([
+                    initialMessage,
+                    {
+                        role: 'assistant',
+                        content: 'Sorry, I encountered an error. Please try again.',
+                        tools: [],
+                        timestamp: new Date().toISOString()
+                    }
+                ]);
+                setStreamingMessage(null);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        sendInitialMessage();
+    }, []); // Empty dependency array means this runs once on mount
+
+
+
     const sendMessage = async () => {
         if (!input.trim() || loading) return;
 
