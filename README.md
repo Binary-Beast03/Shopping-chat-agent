@@ -3,7 +3,7 @@
 [![Built with FastAPI](https://img.shields.io/badge/Built%20with-FastAPI-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
 [![Database: Supabase](https://img.shields.io/badge/Database-Supabase-3ECF8E?logo=supabase)](https://supabase.com/)
 [![LLM-Powered](https://img.shields.io/badge/AI-GPT%20%7C%20Gemini-blueviolet?logo=google)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: GNU3](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > An AI-powered shopping assistant that helps users **discover, compare, and buy mobile phones** through natural-language chat.
 
