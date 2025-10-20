@@ -28,7 +28,7 @@ class PhoneKnowledgeTool(BaseTool):
             response = (
                 init_supabase()
                 .table(PHONE_TABLE_NAME)
-                .select("brand","model","specs")
+                .select("brand","model","specs", "buy_link")
                 .like("brand", f"%{args.brand}%")
                 .like("model", f"%{args.model_name}%")
                 .execute()

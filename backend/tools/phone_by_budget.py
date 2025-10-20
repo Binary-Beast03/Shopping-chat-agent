@@ -42,7 +42,7 @@ class PhoneByBudgetTool(BaseTool):
             response = (
                 init_supabase()
                 .table(PHONE_TABLE_NAME)
-                .select("brand, model, price_inr, camera_score", "specs", "camera_mp", "battery_mah")
+                .select("brand, model, price_inr, camera_score", "specs", "camera_mp", "battery_mah", "buy_link")
                 .lt("price_inr", args.phone_price)
                 .order(args.order_by.value, desc=True)
                 .limit(5)
