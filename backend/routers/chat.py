@@ -112,6 +112,7 @@ def extract_products_from_tool_result(tool_content: str) -> List[dict]:
                 products.append(extract_product_info(parsed))
     except json.JSONDecodeError:
         # If not JSON, try to extract info from text
+        logger.error("Tool result is not a valid JSON using text")
         pass
 
     return products
@@ -138,12 +139,12 @@ def extract_product_info(data: dict) -> dict:
         'name': name,
         'brand': data.get('brand'),
         'model': data.get('model'),
-        'image': data.get('image') or data.get('image_url') or data.get('img'),
-        'price': data.get('price_inr') or data.get('price') or data.get('cost'),
+        'image': data.get('image_url'),
+        'price': data.get('price_inr'),
         'camera_score': data.get('camera_score'),
         'camera_mp': data.get('camera_mp'),
         'battery_mah': data.get('battery_mah'),
-        'buy_link': data.get('buy_link') or data.get('url') or data.get('link'),
+        'buy_link': data.get('buy_link'),
         'specs': {}
     }
 
